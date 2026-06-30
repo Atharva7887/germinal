@@ -536,11 +536,11 @@ def _run_protenix(
 
     popen = subprocess.Popen(
         run_cmds,
-        stdout=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         universal_newlines=True,
     )
-    _, stderr_data = popen.communicate()
+    stderr_data = popen.communicate()[1]
     return_code = popen.returncode
 
     if return_code:
