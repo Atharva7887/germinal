@@ -418,6 +418,20 @@ Optional speed tuning parameters (can also be set via CLI): `protenix_use_msa` (
 
 > **⚠️ Protenix support is under active development.** If you encounter any issues, please [open a GitHub issue](https://github.com/SantiagoMille/germinal/issues).
 
+#### Running Protenix on offline / HPC nodes
+
+HPC compute nodes typically lack internet access. Two steps are required to run Protenix on such nodes:
+
+**1. Pre-download model weights on a node with internet access** (e.g., the login node), following the [Protenix model download instructions](https://github.com/bytedance/Protenix?tab=readme-ov-file#model-weights). Weights are stored in a local cache that is reused at inference time. If your login node and compute nodes share a filesystem (e.g., `/home`, NFS, GPFS), no transfer is needed.
+
+**2. Disable the online MSA search** in your config:
+
+```yaml
+protenix_use_msa: false
+```
+
+Protenix's built-in MSA search contacts an external server and will fail on internet-restricted nodes. For de novo antibody design, disabling it has minimal quality impact — designed sequences have no real homologs — and saves ~3 min per prediction. If you want MSA-based predictions, use `msa_mode: "target"` or `msa_mode: "local"` in Germinal (see [AF3 Configuration](#af3) for `msa_db_dir` setup); target MSAs are generated and cached on the first online run and reused on subsequent offline runs automatically.
+
 <!-- TOC --><a name="ablang"></a>
 ### AbLang Configuration
 
